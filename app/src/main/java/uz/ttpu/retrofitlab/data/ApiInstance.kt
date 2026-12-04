@@ -8,15 +8,19 @@ import retrofit2.converter.gson.GsonConverterFactory
 import uz.ttpu.retrofitlab.BuildConfig
 
 /**
- * Item 8. The only place in the project that builds Retrofit (Find in Files "Retrofit.Builder" → 1 result).
+ * Item 8. The only place in the project that builds Retrofit (Find in Files for the builder → 1 result, in buildRetrofit).
  * `by lazy` builds it on first use and then reuses the same instance (and its OkHttp connection pool).
  */
 object ApiInstance {
 
-    /** Item 4. Must end with "/". Without it Retrofit.Builder.build() throws IllegalArgumentException. */
+    /**
+     * Item 4. Keep the trailing "/". A base URL with a path and no slash ("https://api.github.com/v3")
+     * makes build() throw IllegalArgumentException; a bare host ("https://api.github.com") is accepted,
+     * because OkHttp's HttpUrl adds the "/" itself (see README, item 4).
+     */
     const val BASE_URL = "https://api.github.com/"
 
-    /** Item 9 (optional part). Off by default: GitHub answers 401 "Bad credentials" to a fake token. */
+    /** Item 9 (optional part). Off by default: GitHub answers 401 to a fake token (seen in Logcat, see README). */
     private const val USE_FAKE_AUTH = false
 
     /** Item 9. BASIC in debug builds, NONE in release builds. */
