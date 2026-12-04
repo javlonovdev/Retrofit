@@ -1,6 +1,7 @@
 package uz.ttpu.retrofitlab
 
-import com.google.gson.Gson
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -21,7 +22,7 @@ import uz.ttpu.retrofitlab.data.User
 import uz.ttpu.retrofitlab.data.safeApiCall
 import java.util.concurrent.TimeUnit
 
-/** Item 2: User with a typo in the property name and no @SerializedName. (Gson skips local classes, so it is top-level.) */
+/** Item 2: User with a typo in the property name and no @SerializedName. (Top-level, as the reflective adapter needs it.) */
 private data class Typo(val id: Long, val login: String, val avatarUrll: String?)
 
 /** Items 2, 3, 4, 6, 9, 10 against a local fake server — no real GitHub requests. */
@@ -72,9 +73,10 @@ class GitHubServiceTest {
         assertEquals(583231L, user.id)
     }
 
-    /** Item 2: a misspelled property gets no value — Gson leaves it null instead of crashing. */
+    /** Item 2 with Moshi: a misspelled nullable property is null, no crash. */
     @Test fun misspelled_property_is_null_not_a_crash() {
-        val typo = Gson().fromJson("""{"login":"mojombo","id":1,"avatar_url":"x"}""", Typo::class.java)
+        val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()
+        val typo = moshi.adapter(Typo::class.java).fromJson("""{"login":"mojombo","id":1,"avatar_url":"x"}""")!!
         assertEquals("mojombo", typo.login)
         assertNull(typo.avatarUrll)
     }

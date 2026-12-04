@@ -41,7 +41,9 @@ android {
 dependencies {
     // Item 1: Retrofit + Gson converter 2.9.0, OkHttp logging interceptor 4.10.0
     implementation(libs.retrofit)
-    implementation(libs.retrofit.converter.gson)
+    // Optional part of item 10: Moshi instead of Gson. GitHubService is unchanged.
+    implementation(libs.retrofit.converter.moshi)
+    implementation(libs.moshi.kotlin)
     implementation(libs.okhttp.logging.interceptor)
 
     implementation(platform(libs.androidx.compose.bom))
